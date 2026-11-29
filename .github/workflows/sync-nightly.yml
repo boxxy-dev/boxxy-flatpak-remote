@@ -4,11 +4,15 @@ on:
   repository_dispatch:
     types: [nightly-built]
 
+permissions:
+  contents: write
+
 jobs:
   sync:
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
+    outputs:
+      changed: ${{ steps.commit.outputs.changed }}
+      pushed_sha: ${{ steps.commit.outputs.pushed_sha }}
 
     steps:
       - name: Checkout
@@ -20,10 +24,25 @@ jobs:
           sed -i "s/commit: .*/commit: $COMMIT/" dev.boxxy.BoxxyTerminal.yml
 
       - name: Commit and push
+        id: commit
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add dev.boxxy.BoxxyTerminal.yml
-          git diff --cached --quiet && echo "No changes, skipping commit" && exit 0
+          if git diff --cached --quiet; then
+            echo "No changes, skipping commit"
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           git commit --no-gpg-sign -m "chore: sync nightly $(date -u '+%Y-%m-%d') [${{ github.event.client_payload.commit }}]"
           git push
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+          echo "pushed_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: sync
+    if: needs.sync.outputs.changed == 'true'
+    uses: ./.github/workflows/build.yml
+    with:
+      ref: ${{ needs.sync.outputs.pushed_sha }}
+    secrets: inherit
