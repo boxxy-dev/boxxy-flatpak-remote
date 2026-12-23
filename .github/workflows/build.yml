@@ -81,8 +81,8 @@ jobs:
       - name: Install runtime and SDK
         run: |
           flatpak install -y --noninteractive flathub \
-            org.gnome.Platform//51 \
-            org.gnome.Sdk//51 \
+            org.freedesktop.Platform//26.08 \
+            org.freedesktop.Sdk//26.08 \
             org.freedesktop.Sdk.Extension.rust-stable//26.08
 
       - name: Build Flatpak
