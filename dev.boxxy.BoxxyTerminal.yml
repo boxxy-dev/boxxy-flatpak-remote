@@ -40,5 +40,5 @@ modules:
       sources:
           - type: git
             url: https://github.com/boxxy-dev/boxxy
-            commit: f221ff0b3d407dac4852a3f588e3b8983f06f974
+            commit: cd9233ce7d60c4ade3670da84f20ce8381389a8f
           - generated-sources.json
